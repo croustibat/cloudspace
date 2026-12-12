@@ -60,6 +60,21 @@ struct ICloudModelTests {
         #expect(m.history.first?.ruleIDs == ["offload:evict"])
     }
 
+    @Test func spaceSummaryCountsAnOffloadOnlyOnceItLeftThisMac() async throws {
+        let w = try World()
+        let m = try await offloaded(w)
+        m.setAutoEvict(false)
+        await m.refreshEvictionPreview()
+        #expect(m.spaceSummary.uploadingCount == 1)
+        #expect(m.spaceSummary.moved == 0)
+        w.cloud.uploaded = true
+        await m.freeLocalCopies()
+        let record = try #require(m.offloadRecords.first)
+        #expect(m.spaceSummary.uploadingCount == 0)
+        #expect(m.spaceSummary.localCopyBytes == 0)
+        #expect(m.spaceSummary.moved == record.manifest.contentBytes)
+    }
+
     @Test func theSettingTurnsAutomaticFreeingOff() async throws {
         let w = try World()
         let m = try await offloaded(w)

@@ -161,6 +161,13 @@ Local Copies" / `majortom offload --evict --execute` then evicts the payload of 
 uploaded (never `manifest.json`, never anything not uploaded, nothing deleted). An evicted archive downloads again
 when restored. iCloud Drive's 50 GB per-file limit is enforced before copying.
 
+**Redesign, step 1: Space (fork). ✅** Dark "night sky" theme (`Theme.swift`), a custom sidebar (Space, Clean
+with its categories and stale projects as sub-rows, Move to iCloud/NAS, In iCloud/On the NAS, History, destination
+card) and a Space home screen: disk ring (free + what's within reach), ready to free by tier + what could move,
+freed with CloudSpace (cleaned + moved, cumulative), cold items to move, offloaded items and their state.
+`SpaceSummary` (GroundControl) does the arithmetic: an offload counts as freed only once its copy has left this Mac.
+The other screens keep their current views until their own step.
+
 ## Done criteria for changes
 
 `swift build` and `swift test` pass with no new warnings; `scripts/bundle.sh` produces an app that launches; the

@@ -52,7 +52,7 @@ scripts/install-from-source.sh [--dry-run] [--no-build] [--dest DIR]   # copy yo
 scripts/release.sh                              # release artefacts (see Releasing); never publishes
 swift run majortom scan|projects|offload [--json]           # real machine, read-only
 build/MajorTom.app/Contents/MacOS/MajorTom --fixture [--fixture-empty] [--demo clean|hibernate|offload|…]
-  --sidebar <projects|files|offload|offloaded|history> --snapshot DIR --snapshot-label X
+  --sidebar <space|clean|projects|files|offload|offloaded|history> --snapshot DIR --snapshot-label X
   --snapshot-delay S --quit-after-snapshot [--appearance dark] [--open-settings --settings-tab nas]
 MAJORTOM_NAS_E2E=/Volumes/<share>/_devtest swift test --filter NASEndToEnd   # opt-in, real share
 ```
