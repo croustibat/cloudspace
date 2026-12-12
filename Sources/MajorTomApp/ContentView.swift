@@ -3,6 +3,7 @@ import MajorTomCore
 import SwiftUI
 
 enum SidebarSelection: Hashable {
+    case space
     case all
     case category(RuleCategory)
     case projects
@@ -23,22 +24,27 @@ struct ContentView: View {
         case "files": .category(.files)
         case "offload": .offload
         case "offloaded": .offloaded
-        default: .all
+        case "clean": .all
+        default: .space
         }
     }
     @State private var selectedRuleID: String?
 
     var body: some View {
-        NavigationSplitView {
+        HStack(spacing: 0) {
             SidebarView(selection: $sidebar)
-                .navigationSplitViewColumnWidth(min: 200, ideal: 230, max: 300)
-        } detail: {
+                .frame(width: 260)
+            Divider().overlay(.white.opacity(0.06))
             VStack(spacing: 0) {
                 if model.environment.isFixture { FixtureBanner() }
                 if model.fullDiskAccess == .denied { FullDiskAccessBanner() }
-                DiskGaugeHeader()
-                Divider()
-                switch sidebar ?? .all {
+                if sidebar != .space {
+                    DiskGaugeHeader()
+                    Divider()
+                }
+                switch sidebar ?? .space {
+                case .space:
+                    SpaceView { sidebar = $0 }
                 case .history:
                     HistoryView()
                 case .projects:
@@ -53,7 +59,7 @@ struct ContentView: View {
                     RulesBrowser(category: c, selectedRuleID: $selectedRuleID)
                 }
             }
-            .toolbar { MainToolbar() }
+            .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
             .sheet(isPresented: Binding(get: { model.offloadSession != nil },
                                         set: { if !$0 { model.dismissOffload() } })) {
                 OffloadSheet().environment(model).interactiveDismissDisabled(model.offloadSession?.isRunning ?? false)
@@ -63,6 +69,12 @@ struct ContentView: View {
                 RestoreSheet().environment(model).interactiveDismissDisabled(model.restoreSession?.isRunning ?? false)
             }
         }
+        .background { SkyBackground() }
+        .foregroundStyle(Sky.text)
+        .toolbar { MainToolbar() }
+        .toolbar(removing: .title)
+        .toolbarBackgroundVisibility(.hidden, for: .windowToolbar)
+        .preferredColorScheme(.dark)
         .sheet(isPresented: Binding(get: { model.cleanSession != nil },
                                     set: { if !$0 { model.dismissResult() } })) {
             CleanSheet()

@@ -66,6 +66,12 @@ behaviour itself in `SPEC.md`. All milestones were built and verified in Novembe
 - **Open:** UI wording still says "NAS" in most places; no automatic eviction when an upload finishes; the offload
   copy needs the item's size free on this Mac until it is uploaded and evicted.
 
+## Redesign 1 — theme, window shell, Space screen (fork)
+- **Built:** `SpaceSummary` + `spaceSummary`, `Theme.swift`, new sidebar and window shell, `SpaceView` (default
+  screen, `--sidebar space`; `--sidebar clean` opens the rule list).
+- **Verified:** 210 tests (5 `SpaceSummary`, 1 model test: uploading → freed only after the local copy goes);
+  warnings-as-errors clean build; fixture snapshots of Space, Clean, Move and History.
+
 ## Ideas / not built
 - Real-life check of notifications, login item and the notification's Quick Clean action.
 - Know when launched as a login item (currently the window always opens).
