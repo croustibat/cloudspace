@@ -94,7 +94,7 @@ stay bash 3.2 compatible (macOS's `/bin/bash`).
    by `PortabilityTests.everyRuleFindsNothingInAnEmptyHome`. Optionally mirror it in `FixtureRules` (`FixtureWorld`).
 **A category:** add a case to `RuleCategory` (`Model.swift`, with `title`), a `symbol` in `SidebarView.swift`'s
 `RuleCategory` extension, a new `Rules/<Name>Rules.swift` enum, and include it in `RuleCatalogue.all`
-(`SystemRules.swift`). Categories with rules appear in the sidebar and Settings → Rules automatically.
+(`SystemRules.swift`). Categories with rules appear as Clean filters and in Settings → Rules automatically.
 **A clean method:** add a case to `CleanMethod` (+ `summary`), handle it in `CleanEngine.perform` (validate paths
 first, honour `execute` and `trashOnly`), then the UI switches in `RuleDetailView` (removal text) and
 `CleanSheet` (badge). Add engine tests for dry run, execute (fixture only) and refusal paths.

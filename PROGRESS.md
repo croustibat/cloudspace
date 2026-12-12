@@ -72,6 +72,13 @@ behaviour itself in `SPEC.md`. All milestones were built and verified in Novembe
 - **Verified:** 210 tests (5 `SpaceSummary`, 1 model test: uploading → freed only after the local copy goes);
   warnings-as-errors clean build; fixture snapshots of Space, Clean, Move and History.
 
+## Redesign 2 — Clean board (fork)
+- **Built:** `Treemap` (GroundControl), `CleanView` replacing `RulesBrowser`, category filters, sidebar back to
+  five entries, `Tier.sky` / `Tier.fate`, `BrightButtonStyle`.
+- **Verified:** 213 tests (3 `Treemap`: proportional areas, no overlap, tiles the area, no slivers, edge cases);
+  layout floor tuned on the real machine's sizes (read-only scan); fixture snapshots of the board, a filter, a
+  rule's items, the picked state and the list below.
+
 ## Ideas / not built
 - Real-life check of notifications, login item and the notification's Quick Clean action.
 - Know when launched as a login item (currently the window always opens).

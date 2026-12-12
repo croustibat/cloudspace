@@ -10,6 +10,14 @@ enum SidebarSelection: Hashable {
     case offload
     case offloaded
     case history
+
+    /// The sidebar's Clean entry covers the block board, its category filters and the stale projects it links to.
+    var isClean: Bool {
+        switch self {
+        case .all, .category, .projects: true
+        default: false
+        }
+    }
 }
 
 struct ContentView: View {
@@ -28,7 +36,6 @@ struct ContentView: View {
         default: .space
         }
     }
-    @State private var selectedRuleID: String?
 
     var body: some View {
         HStack(spacing: 0) {
@@ -38,7 +45,11 @@ struct ContentView: View {
             VStack(spacing: 0) {
                 if model.environment.isFixture { FixtureBanner() }
                 if model.fullDiskAccess == .denied { FullDiskAccessBanner() }
-                if sidebar != .space {
+                let ownHeader = switch sidebar ?? .space {
+                case .space, .all, .category: true
+                default: false
+                }
+                if !ownHeader {
                     DiskGaugeHeader()
                     Divider()
                 }
@@ -54,9 +65,9 @@ struct ContentView: View {
                 case .offloaded:
                     OffloadedView()
                 case .all:
-                    RulesBrowser(category: nil, selectedRuleID: $selectedRuleID)
+                    CleanView(category: nil) { sidebar = $0 }
                 case .category(let c):
-                    RulesBrowser(category: c, selectedRuleID: $selectedRuleID)
+                    CleanView(category: c) { sidebar = $0 }
                 }
             }
             .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
@@ -80,7 +91,6 @@ struct ContentView: View {
             CleanSheet()
                 .environment(model)
         }
-        .onChange(of: sidebar) { selectedRuleID = nil }
         .onAppear { if CommandLine.arguments.contains("--open-settings") { openSettings() } }
         .onChange(of: scenePhase) { _, phase in
             if phase == .active { Task { await model.refreshFullDiskAccess(); model.refreshDisk(); model.refreshDestination() } }
