@@ -53,7 +53,7 @@ ARCHS=arm64 scripts/bundle.sh                   # one architecture only (faster)
 scripts/install-from-source.sh [--dry-run] [--no-build] [--dest DIR]   # copy your build to /Applications
 scripts/release.sh                              # release artefacts (see Releasing); never publishes
 swift run majortom scan|projects|offload [--json]           # real machine, read-only
-build/MajorTom.app/Contents/MacOS/MajorTom --fixture [--fixture-empty] [--demo clean|hibernate|offload|…]
+build/MajorTom.app/Contents/MacOS/MajorTom --fixture [--fixture-empty] [--demo clean|hibernate|offload|history|…]
   --sidebar <space|clean|projects|files|offload|offloaded|history> --snapshot DIR --snapshot-label X
   --snapshot-delay S --quit-after-snapshot [--appearance dark] [--open-settings --settings-tab nas]
   [--fixture-icloud | --fixture-icloud-uploaded]   # fixture destination reported as iCloud Drive

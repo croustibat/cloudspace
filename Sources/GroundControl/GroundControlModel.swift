@@ -369,8 +369,6 @@ public final class GroundControlModel {
         history = environment.history.entries().reversed()
     }
 
-    public var totalReclaimedAllTime: Int64 { history.reduce(0) { $0 + max(0, $1.reclaimedBytes) } }
-
     // MARK: Settings
 
     public func updateSettings(_ change: (inout Settings) -> Void) {
@@ -420,10 +418,21 @@ public final class GroundControlModel {
 
     // MARK: Fixture-only automation (screenshots / end-to-end checks)
 
-    /// `--demo review` opens the Quick-clean review sheet after the first scan; `--demo clean` also confirms it.
+    /// `--demo review` opens the Quick-clean review sheet after the first scan; `--demo clean` also confirms it;
+    /// `--demo history` runs a clean, a hibernation and a move, so History has one of each.
     /// Ignored unless running against the fixture world, so it can never clean the real machine.
     public func runDemo(_ step: String) async {
         guard environment.isFixture else { return }
+        if step == "history" {
+            if !hasScanned { await scanAll() }
+            await quickClean()
+            await confirmClean()
+            dismissResult()
+            await runHibernateDemo(confirm: true)
+            dismissResult()
+            await runOffloadDemo("offload-done")
+            return
+        }
         if step.hasPrefix("hibernate") {
             await runHibernateDemo(confirm: step == "hibernate")
             return
