@@ -130,3 +130,23 @@ extension Tier {
         }
     }
 }
+
+/// A filter pill (categories on Clean, kinds on Move).
+struct FilterChip: View {
+    let title: String
+    let selected: Bool
+    let action: () -> Void
+
+    var body: some View {
+        Button(action: action) {
+            Text(title)
+                .padding(.horizontal, 12)
+                .padding(.vertical, 6)
+                .background(.white.opacity(selected ? 0.16 : 0.05), in: Capsule())
+                .overlay(Capsule().strokeBorder(.white.opacity(selected ? 0.22 : 0.08)))
+                .foregroundStyle(selected ? Sky.text : Sky.subtext)
+        }
+        .buttonStyle(.plain)
+        .accessibilityAddTraits(selected ? .isSelected : [])
+    }
+}
