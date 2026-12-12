@@ -16,10 +16,12 @@ final class RecordingRemover: FileRemover, @unchecked Sendable {
         return TreeRemover.remove(url, keepingFolder: keepingFolder)
     }
 
-    func trash(_ url: URL) throws {
+    @discardableResult func trash(_ url: URL) throws -> URL? {
         lock.withLock { _trashed.append(url) }
-        try folder.trash(url)
+        return try folder.trash(url)
     }
+
+    func isInTrash(_ url: URL) -> Bool { folder.isInTrash(url) }
 
     var deleted: [URL] { lock.withLock { _deleted } }
     var trashed: [URL] { lock.withLock { _trashed } }

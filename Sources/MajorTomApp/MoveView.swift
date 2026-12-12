@@ -303,7 +303,7 @@ private struct SmallerItems: View {
 }
 
 /// Shown when the destination is set but can't be used right now.
-private struct DestinationStrip: View {
+struct DestinationStrip: View {
     @Environment(GroundControlModel.self) private var model
     @Environment(\.openSettings) private var openSettings
 

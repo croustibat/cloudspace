@@ -86,6 +86,20 @@ behaviour itself in `SPEC.md`. All milestones were built and verified in Novembe
   floor and proportions, edge cases); fixture snapshots of the bubbles, everything picked with the panel, and no
   destination chosen. Real candidates counted read-only (71 stale projects) to size the bubble cap.
 
+## Redesign 4 — In iCloud (fork)
+- **Built:** `CloudView` replacing `OffloadedView` / `DestinationBanner` (`OffloadView.swift` removed);
+  `TrashedOriginals.swift` (Core: where the original is, deletion with every check); `FileRemover.trash` returns
+  where the item landed, `isInTrash`; `OffloadRecord.trashedPath`, `OriginalState.deleted`; the model's
+  `deletableOriginals` / `deleteOffloadedOriginals`; `SpaceSummary` counts originals still on this Mac. Fixture dev
+  aids `--fixture-icloud[-uploaded]` and `--demo offload-done|offload-delete-originals`.
+- **Verified:** 223 tests (6 in `TrashedOriginalsTests`: recorded place, deletes only that item once uploaded,
+  content mismatch and `.DS_Store`, no recorded place / outside the Trash, put back and already gone, copy missing;
+  space summary and model end to end); fixture snapshots while uploading, uploaded with originals in the Trash,
+  all done (iCloud and NAS).
+- **Fixed on the way:** `ProcessRunner` read pipes on GCD's pool; many commands at once (a project scan) could fill
+  it with threads waiting for those readers, so every command waited for its timeout and git answers were lost
+  (a flaky `shouldHibernateFirst`). Readers now get their own threads; `manyCommandsAtOnceDoNotStarveEachOther`.
+
 ## Ideas / not built
 - Real-life check of notifications, login item and the notification's Quick Clean action.
 - Know when launched as a login item (currently the window always opens).

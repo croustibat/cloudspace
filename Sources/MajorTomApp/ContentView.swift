@@ -46,7 +46,7 @@ struct ContentView: View {
                 if model.environment.isFixture { FixtureBanner() }
                 if model.fullDiskAccess == .denied { FullDiskAccessBanner() }
                 let ownHeader = switch sidebar ?? .space {
-                case .space, .all, .category, .offload: true
+                case .space, .all, .category, .offload, .offloaded: true
                 default: false
                 }
                 if !ownHeader {
@@ -63,7 +63,7 @@ struct ContentView: View {
                 case .offload:
                     MoveView()
                 case .offloaded:
-                    OffloadedView()
+                    CloudView { sidebar = $0 }
                 case .all:
                     CleanView(category: nil) { sidebar = $0 }
                 case .category(let c):

@@ -79,6 +79,17 @@ struct PortabilityTests {
         #expect(runner.locate("git")?.path == "/usr/bin/git")
     }
 
+    /// A project scan runs many commands at once: none may wait for a free thread until its timeout.
+    @Test func manyCommandsAtOnceDoNotStarveEachOther() async {
+        let runner = ProcessRunner(environment: ["PATH": "/usr/bin:/bin"])
+        let results = await withTaskGroup(of: CommandResult?.self) { group in
+            for i in 0..<200 { group.addTask { await runner.run(["/bin/echo", "\(i)"], timeout: 20) } }
+            return await group.reduce(into: [CommandResult?]()) { $0.append($1) }
+        }
+        #expect(results.count == 200)
+        #expect(results.allSatisfy { $0?.succeeded == true })
+    }
+
     @Test func developerToolsDetectionHonoursDeveloperDir() throws {
         let f = try Fixture()
         let dev = try f.dir("Xcode-beta.app/Contents/Developer/usr/bin")

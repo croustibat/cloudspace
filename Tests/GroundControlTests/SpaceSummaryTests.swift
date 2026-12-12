@@ -24,13 +24,15 @@ struct SpaceSummaryTests {
     }
 
     func summary(history: [HistoryEntry] = [], records: [OffloadRecord] = [],
-                 states: [(OffloadRecord, EvictionResult.Status, Int64)]? = nil) -> SpaceSummary {
+                 states: [(OffloadRecord, EvictionResult.Status, Int64)]? = nil,
+                 originalsHere: [OffloadRecord] = []) -> SpaceSummary {
         let eviction = states.map { list in
             EvictionReport(dryRun: true, results: list.map { EvictionResult(record: $0.0, status: $0.1, localBytes: $0.2) },
                            reclaimedBytes: 0)
         }
         return SpaceSummary.make(disk: DiskStatus(totalBytes: 1000, freeBytes: 200), tiers: [.safe: 5, .review: 7],
-                                 movable: 11, history: history, records: records, eviction: eviction)
+                                 movable: 11, history: history, records: records, eviction: eviction,
+                                 originalsHere: Set(originalsHere.map(\.id)))
     }
 
     @Test func healthFollowsTheShareOfFreeSpace() {
@@ -66,6 +68,16 @@ struct SpaceSummaryTests {
         #expect(s.uploadingCount == 1)
         #expect(s.localCopyBytes == 80)
         #expect(s.cloudCount == 5)
+    }
+
+    /// The original sitting in the Trash still takes the space: freed only once it's gone too.
+    @Test func anOriginalStillInTheTrashIsNotFreedYet() {
+        let inTrash = record(content: 100), gone = record(content: 40, original: .deleted(Date()))
+        let putBack = record(content: 9, original: .deleted(Date()))
+        let s = summary(records: [inTrash, gone, putBack], originalsHere: [inTrash, putBack])
+        #expect(s.moved == 40)
+        #expect(s.originalsCount == 1)
+        #expect(s.originalsBytes == 100)
     }
 
     @Test func theSeriesIsCumulativeOldestFirst() {

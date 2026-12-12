@@ -338,7 +338,10 @@ public protocol FileRemover: Sendable {
     /// Deletes `url` entry by entry without following symlinks (`TreeRemover`), carrying on past anything it
     /// can't remove; `keepingFolder` empties a folder and leaves it in place.
     func delete(_ url: URL, keepingFolder: Bool) -> TreeRemoval
-    func trash(_ url: URL) throws
+    /// Moves `url` to the Trash and returns where it landed (nil if the system didn't say).
+    @discardableResult func trash(_ url: URL) throws -> URL?
+    /// `url` sits directly in the Trash this remover moves things to.
+    func isInTrash(_ url: URL) -> Bool
 }
 
 extension FileRemover {
@@ -350,7 +353,17 @@ extension FileRemover {
 /// The real thing: `TreeRemover` / Finder's Trash.
 public struct SystemFileRemover: FileRemover {
     public init() {}
-    public func trash(_ url: URL) throws { try FileManager.default.trashItem(at: url, resultingItemURL: nil) }
+    @discardableResult public func trash(_ url: URL) throws -> URL? {
+        var landed: NSURL?
+        try FileManager.default.trashItem(at: url, resultingItemURL: &landed)
+        return landed as URL?
+    }
+
+    public func isInTrash(_ url: URL) -> Bool {
+        guard let trash = try? FileManager.default.url(for: .trashDirectory, in: .userDomainMask, appropriateFor: url,
+                                                       create: false) else { return false }
+        return url.deletingLastPathComponent().resolvingSymlinksInPath().path == trash.resolvingSymlinksInPath().path
+    }
 }
 
 /// "Trash" = move into a given folder. Fixture mode and tests use it so they never fill the user's real Trash.
@@ -358,7 +371,7 @@ public struct FolderTrashRemover: FileRemover {
     public let trashFolder: URL
     public init(trashFolder: URL) { self.trashFolder = trashFolder }
 
-    public func trash(_ url: URL) throws {
+    @discardableResult public func trash(_ url: URL) throws -> URL? {
         try FileManager.default.createDirectory(at: trashFolder, withIntermediateDirectories: true)
         var dest = trashFolder.appending(path: url.lastPathComponent)
         var n = 2
@@ -368,6 +381,11 @@ public struct FolderTrashRemover: FileRemover {
             n += 1
         }
         try FileManager.default.moveItem(at: url, to: dest)
+        return dest
+    }
+
+    public func isInTrash(_ url: URL) -> Bool {
+        url.deletingLastPathComponent().resolvingSymlinksInPath().path == trashFolder.resolvingSymlinksInPath().path
     }
 }
 

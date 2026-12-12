@@ -328,6 +328,41 @@ extension GroundControlModel {
         evictionPreview = await Task.detached { engine.evictLocalCopies(execute: false) }.value
     }
 
+    /// Originals in the Trash that can be deleted now: their copy is confirmed (iCloud: uploaded per the last check;
+    /// NAS: archive reachable). The engine checks everything again, and the item itself, before deleting.
+    public var deletableOriginals: [OffloadRecord] {
+        let uploaded = Set((evictionPreview?.results ?? [])
+            .filter { $0.status == .wouldEvict || $0.status == .evicted || $0.status == .alreadyEvicted }.map(\.id))
+        return offloadRecords.filter { r in
+            r.originalInTrash && (destinationIsICloud ? uploaded.contains(r.id) : reachableOffloads.contains(r.id))
+        }
+    }
+
+    /// Deletes `deletableOriginals` from the Trash (the rest of the Trash is never touched). The user confirms first.
+    public func deleteOffloadedOriginals() async {
+        let list = deletableOriginals
+        guard !list.isEmpty else { return }
+        let engine = offloadEngine
+        let (results, _) = await Task.detached { engine.deleteTrashedOriginals(list) }.value
+        let deleted = results.filter { $0.status == .deleted }
+        var parts: [String] = []
+        if !deleted.isEmpty {
+            let bytes = deleted.reduce(Int64(0)) { $0 + $1.record.manifest.contentBytes }
+            parts.append("Deleted \(deleted.count) original\(deleted.count == 1 ? "" : "s") from the Trash (\(ByteFormat.string(bytes))).")
+        }
+        let problems = results.compactMap { r -> String? in
+            switch r.status {
+            case .refused(let why), .failed(let why): "\(r.record.manifest.displayName): \(why)"
+            default: nil
+            }
+        }
+        if !problems.isEmpty { parts.append("Left in the Trash: " + problems.joined(separator: "; ")) }
+        offloadMessage = parts.isEmpty ? "Nothing to delete." : parts.joined(separator: " ")
+        reloadOffloadRecords()
+        reloadHistory()
+        refreshDisk()
+    }
+
     /// Evicts the local copy of every offloaded archive macOS has finished uploading to iCloud Drive. Archives still
     /// uploading are left alone; nothing is deleted.
     public func freeLocalCopies() async {
@@ -353,7 +388,7 @@ extension GroundControlModel {
 
     // MARK: Fixture-only automation
 
-    /// `--demo offload-review|offload|offload-running|restore-review|restore` (fixture only): selects the fixture
+    /// `--demo offload-review|offload|offload-done|offload-delete-originals|offload-running|restore-review|restore` (fixture only): selects the fixture
     /// candidates and drives the sheets for snapshots and end-to-end checks.
     func runOffloadDemo(_ step: String) async {
         guard environment.isFixture else { return }
@@ -378,6 +413,15 @@ extension GroundControlModel {
         case "offload":
             confirmOffload()
             await offloadTask?.value
+        case "offload-done", "offload-delete-originals":
+            confirmOffload()
+            await offloadTask?.value
+            dismissOffload()
+            if step == "offload-delete-originals" {
+                await refreshDestinationNow()
+                await freeLocalCopies()
+                await deleteOffloadedOriginals()
+            }
         case "offload-running":
             confirmOffload()
             try? await Task.sleep(for: .seconds(2.5))
