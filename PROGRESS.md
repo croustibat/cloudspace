@@ -100,6 +100,14 @@ behaviour itself in `SPEC.md`. All milestones were built and verified in Novembe
   it with threads waiting for those readers, so every command waited for its timeout and git answers were lost
   (a flaky `shouldHibernateFirst`). Readers now get their own threads; `manyCommandsAtOnceDoNotStarveEachOther`.
 
+## Redesign 5 — History (fork)
+- **Built:** `HistoryLine` (GroundControl: row title, detail, status, size from an entry) and `historyLines`;
+  `HistoryView` rewritten (freed card with a Swift Charts step chart, rows that open to their items);
+  `--demo history` (a clean, a hibernation and a move). `totalReclaimedAllTime` removed (it summed raw deltas).
+- **Verified:** 4 `HistoryLineTests` (moves never negative and done once nothing is left here, measure vs
+  estimate, failed and partial runs, hibernation / eviction / original deletion); fixture snapshots with one
+  action of each kind and empty.
+
 ## Ideas / not built
 - Real-life check of notifications, login item and the notification's Quick Clean action.
 - Know when launched as a login item (currently the window always opens).

@@ -197,6 +197,12 @@ back, the copy is reachable (iCloud: uploaded), the full manifest exists, and th
 and path of every entry; Finder's `.DS_Store` ignored). Anything else is refused and left alone. An item already
 gone (Trash emptied) is recorded as such. The original's state becomes `deleted`; a History entry records it.
 
+**Redesign, step 5: History (fork). ✅** Freed in total and this week (the Space screen's numbers), and a
+cumulative step chart (Swift Charts) from the first gain to today. One row per action (`HistoryLine`): what
+happened in words, a status (done, in progress for a move still partly on this Mac, partly done, failed) and a
+size that is never negative: a clean shows its measured gain, or its estimate when the disk changed meanwhile;
+a move shows what was copied (its measured delta is negative). A row opens to its items, errors and leftovers.
+
 ## Done criteria for changes
 
 `swift build` and `swift test` pass with no new warnings; `scripts/bundle.sh` produces an app that launches; the
