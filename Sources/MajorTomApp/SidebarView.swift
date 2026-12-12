@@ -24,15 +24,7 @@ struct SidebarView: View {
                    selected: current == .space) { selection = .space }
             NavRow(title: "Clean", systemImage: "sparkles", colors: [Color(hex: 0xFFD27A), Color(hex: 0xFF8A6B)],
                    value: model.hasScanned ? ByteFormat.string(model.totalReclaimable) : nil, busy: model.isScanning,
-                   selected: current == .all) { selection = .all }
-            // ponytail: categories and hibernation stay reachable as sub-rows until the Clean screen gets its blocks.
-            ForEach(model.categories, id: \.self) { category in
-                SubRow(title: category.title, bytes: model.reclaimable(category: category),
-                       selected: current == .category(category)) { selection = .category(category) }
-            }
-            SubRow(title: "Stale projects", bytes: model.staleStrippable, selected: current == .projects) {
-                selection = .projects
-            }
+                   selected: current.isClean) { selection = .all }
             NavRow(title: cloud ? "Move to iCloud" : "Move to NAS", systemImage: "icloud.and.arrow.up.fill",
                    colors: [Color(hex: 0x9BE7FF), Color(hex: 0x4C7DFF)],
                    value: model.offloadCandidateTotal > 0 ? ByteFormat.string(model.offloadCandidateTotal) : nil,
@@ -78,32 +70,6 @@ private struct NavRow: View {
             .contentShape(Rectangle())
             .background(selected ? .white.opacity(0.10) : .clear, in: RoundedRectangle(cornerRadius: 14, style: .continuous))
             .overlay(RoundedRectangle(cornerRadius: 14, style: .continuous).strokeBorder(.white.opacity(selected ? 0.16 : 0)))
-        }
-        .buttonStyle(.plain)
-        .accessibilityAddTraits(selected ? .isSelected : [])
-    }
-}
-
-private struct SubRow: View {
-    let title: String
-    let bytes: Int64
-    let selected: Bool
-    let action: () -> Void
-
-    var body: some View {
-        Button(action: action) {
-            HStack {
-                Text(title)
-                Spacer(minLength: 4)
-                Text(bytes > 0 ? ByteFormat.string(bytes) : "—").monospacedDigit()
-            }
-            .font(.system(size: 12))
-            .foregroundStyle(selected ? Sky.text : Sky.subtext)
-            .padding(.leading, 52)
-            .padding(.trailing, 10)
-            .padding(.vertical, 3)
-            .contentShape(Rectangle())
-            .background(selected ? .white.opacity(0.08) : .clear, in: RoundedRectangle(cornerRadius: 8))
         }
         .buttonStyle(.plain)
         .accessibilityAddTraits(selected ? .isSelected : [])

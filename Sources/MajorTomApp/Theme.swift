@@ -94,3 +94,39 @@ struct LegendRow: View {
         }
     }
 }
+
+/// The one bright call to action on a screen.
+struct BrightButtonStyle: ButtonStyle {
+    @Environment(\.isEnabled) private var isEnabled
+
+    func makeBody(configuration: Configuration) -> some View {
+        configuration.label
+            .font(.system(size: 14, weight: .bold))
+            .foregroundStyle(Sky.ink)
+            .padding(.horizontal, 22)
+            .padding(.vertical, 13)
+            .background(LinearGradient(colors: [Sky.cyan, Sky.mint], startPoint: .leading, endPoint: .trailing),
+                        in: RoundedRectangle(cornerRadius: 14, style: .continuous))
+            .opacity(isEnabled ? (configuration.isPressed ? 0.85 : 1) : 0.4)
+    }
+}
+
+extension Tier {
+    /// The tier's colour on the sky.
+    var sky: Color {
+        switch self {
+        case .safe: Sky.mint
+        case .costsTime: Sky.amber
+        case .review: Sky.coral
+        }
+    }
+
+    /// What happens after a clean, in a word or two.
+    var fate: String {
+        switch self {
+        case .safe: "Safe"
+        case .costsTime: "Rebuilds"
+        case .review: "Check first"
+        }
+    }
+}

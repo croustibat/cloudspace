@@ -148,9 +148,9 @@ private struct ReadyCard: View {
     let review: () -> Void
 
     var body: some View {
-        let parts: [(String, Int64, Color)] = [("Safe", summary.safe, Sky.mint),
-                                               ("Rebuilds", summary.rebuilds, Sky.amber),
-                                               ("Check first", summary.review, Sky.coral),
+        let parts: [(String, Int64, Color)] = [(Tier.safe.fate, summary.safe, Tier.safe.sky),
+                                               (Tier.costsTime.fate, summary.rebuilds, Tier.costsTime.sky),
+                                               (Tier.review.fate, summary.review, Tier.review.sky),
                                                ("To move", summary.movable, Sky.cyan)].filter { $0.1 > 0 }
         VStack(alignment: .leading, spacing: 14) {
             Text("Ready to free").foregroundStyle(Sky.subtext)

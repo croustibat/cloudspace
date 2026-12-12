@@ -168,6 +168,13 @@ freed with CloudSpace (cleaned + moved, cumulative), cold items to move, offload
 `SpaceSummary` (GroundControl) does the arithmetic: an offload counts as freed only once its copy has left this Mac.
 The other screens keep their current views until their own step.
 
+**Redesign, step 2: Clean (fork). ✅** The rule list becomes a board: rules freeing at least 3 % of the total are
+blocks of a squarified treemap (`Treemap`, at most 8, each floored at 10 % of the map so it stays readable), plus a
+dashed block for stale projects' build output that opens the Projects view. Clicking a block picks or unpicks all
+its cleanable items; its corner button opens the rule's items (`RuleDetailView`, per-item picks, "All blocks" to
+go back). Smaller rules, report-only rules, commands and errors are one line each below; rules that found nothing
+fold away. Category filters replace the sidebar categories. "Review and clean…" opens the existing review sheet.
+
 ## Done criteria for changes
 
 `swift build` and `swift test` pass with no new warnings; `scripts/bundle.sh` produces an app that launches; the
