@@ -72,7 +72,15 @@ struct ICloudModelTests {
         let record = try #require(m.offloadRecords.first)
         #expect(m.spaceSummary.uploadingCount == 0)
         #expect(m.spaceSummary.localCopyBytes == 0)
+        // The original still waits in the (fixture) Trash.
+        #expect(m.spaceSummary.moved == 0)
+        #expect(m.spaceSummary.originalsBytes == record.manifest.contentBytes)
+        #expect(m.deletableOriginals.map(\.id) == [record.id])
+        await m.deleteOffloadedOriginals()
+        #expect(m.deletableOriginals.isEmpty)
+        #expect(m.spaceSummary.originalsBytes == 0)
         #expect(m.spaceSummary.moved == record.manifest.contentBytes)
+        #expect(m.history.first?.ruleIDs == ["offload:delete-originals"])
     }
 
     @Test func theSettingTurnsAutomaticFreeingOff() async throws {

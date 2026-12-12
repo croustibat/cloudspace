@@ -80,6 +80,12 @@ public struct AppEnvironment: Sendable {
             if arguments.contains("--fixture-lock-documents") { world.lockDocuments() }
             if arguments.contains("--fixture-nas-unmounted") { world.nasProbe.mounted = false }
             var env = AppEnvironment.fixture(world)
+            if arguments.contains("--fixture-icloud") || arguments.contains("--fixture-icloud-uploaded") {
+                // Dev aid: the fixture destination reported as a folder in iCloud Drive; with -uploaded, every
+                // upload is already done.
+                env.offloadProbe = FakeVolumeProbe(root: world.nasFolder, iCloud: true)
+                env.offloadCloud = FakeCloudStorage(uploaded: arguments.contains("--fixture-icloud-uploaded"))
+            }
             if arguments.contains("--fixture-slow-nas") {
                 // Dev aid for progress snapshots: ~2 MB/s, like a slow Wi-Fi link.
                 env.offloadHooks.writeFault = { _ in usleep(400_000); return nil }

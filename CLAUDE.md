@@ -37,6 +37,8 @@ check as an error. SF Symbols must exist in macOS 15 (they'd render blank, not f
    produces now, then `PathValidator` re-checks each path (inside home or an allow-listed system root, not a
    protected folder / project root / volume root, no symlink escape) right before acting.
 4. Review-tier user files (`files` category, `trashOnly` rules, offload originals) only ever go to the Trash.
+   One exception (fork): an offload original may then be deleted from the Trash, only through
+   `OffloadEngine.deleteTrashedOriginals` (recorded item only, copy confirmed, content re-checked against the manifest).
 5. No `sudo`, ever. Admin-only fixes are `RuleAction(runnable: false)` — shown for the user to run.
 6. Don't rewrite `~/Library/Application Support/MajorTom/*` by hand; your own copy of the app may be running from
    `build/MajorTom.app` or `/Applications` — only quit instances you launched (use `OUT_DIR` to build elsewhere).
@@ -54,6 +56,7 @@ swift run majortom scan|projects|offload [--json]           # real machine, read
 build/MajorTom.app/Contents/MacOS/MajorTom --fixture [--fixture-empty] [--demo clean|hibernate|offload|…]
   --sidebar <space|clean|projects|files|offload|offloaded|history> --snapshot DIR --snapshot-label X
   --snapshot-delay S --quit-after-snapshot [--appearance dark] [--open-settings --settings-tab nas]
+  [--fixture-icloud | --fixture-icloud-uploaded]   # fixture destination reported as iCloud Drive
 MAJORTOM_NAS_E2E=/Volumes/<share>/_devtest swift test --filter NASEndToEnd   # opt-in, real share
 ```
 
@@ -130,7 +133,8 @@ default), mutate via `GroundControlModel.updateSettings`; add to `fileRulesDiffe
   the measured result is the truth.
 - Simulator dyld cache (`/Library/Developer/CoreSimulator/Caches`) is root-owned: report-only + shown `sudo` command.
 - Large files above `offloadChecksumCapMB` are verified by size + first/last 4 MiB hash on offload (restore checks all).
-- Offload and Trash-only rules move originals to the Trash: space returns only once the Trash is emptied.
+- Offload and Trash-only rules move originals to the Trash: space returns only once the Trash is emptied (or, for
+  offloads, once In iCloud deletes them). `FileRemover.trash` returns where the item landed; offloads record it.
 - Without Full Disk Access the Trash rule errors and `~/Library/Containers` is skipped by the orphan rule.
 - Ad-hoc signing changes per build: privacy prompts (Documents/Desktop/Downloads) and Full Disk Access may reappear
   after `bundle.sh` or a release update.

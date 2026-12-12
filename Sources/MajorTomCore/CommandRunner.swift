@@ -79,15 +79,17 @@ public struct ProcessRunner: CommandRunner {
                 process.standardInput = FileHandle.nullDevice
                 do { try process.run() } catch { cont.resume(returning: nil); return }
 
-                // Read pipes concurrently so a chatty tool can't deadlock on a full pipe.
+                // Read pipes concurrently so a chatty tool can't deadlock on a full pipe. Readers get their own
+                // threads: on GCD's pool, many commands at once (a project scan) can fill it with threads waiting
+                // below, leaving no thread for the readers until every wait times out.
                 let group = DispatchGroup()
                 let box = OutputBox()
                 group.enter()
-                DispatchQueue.global().async {
+                Thread.detachNewThread {
                     box.setOut(outPipe.fileHandleForReading.readDataToEndOfFile()); group.leave()
                 }
                 group.enter()
-                DispatchQueue.global().async {
+                Thread.detachNewThread {
                     box.setErr(errPipe.fileHandleForReading.readDataToEndOfFile()); group.leave()
                 }
                 var timedOut = false

@@ -268,7 +268,8 @@ private struct CloudCard: View {
         let (text, color): (String, Color) =
             summary.cloudCount == 0 ? ("Nothing moved yet", Sky.subtext)
             : summary.uploadingCount > 0 ? ("\(summary.uploadingCount) uploading", Sky.cyan)
-            : summary.localCopyBytes > 0 ? ("\(Sky.size(summary.localCopyBytes)) still on this Mac", Sky.amber)
+            : summary.localCopyBytes + summary.originalsBytes > 0
+                ? ("\(Sky.size(summary.localCopyBytes + summary.originalsBytes)) still on this Mac", Sky.amber)
             : ("All done · 0 bytes on this Mac", Sky.mint)
         VStack(alignment: .leading, spacing: 10) {
             Image(systemName: onNAS ? "externaldrive.fill" : "icloud.fill")

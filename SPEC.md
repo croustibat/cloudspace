@@ -182,6 +182,21 @@ with its path, how long it's been unused, warnings and "Remove … of build outp
 with nothing picked, the three steps of a move. "Move N to iCloud…" opens the existing offload review. Kind
 filters; an amber strip when the destination is set but unavailable; a card to choose one when none is set.
 
+**Redesign, step 4: In iCloud (fork). ✅** `CloudView` replaces the offloaded list. A journey from this Mac to
+iCloud (or the NAS): what's still on this Mac (local copies + originals in the Trash), freed so far, what's in the
+destination, with "Uploading" and "Uploaded, copy still here" stations on the arc (particles while uploading, off
+with Reduce Motion). One next-step card, first match wins: iCloud is uploading (Check Again) → copies uploaded but
+still here (Free) → originals waiting in the Trash (Delete Originals…, destructive confirmation listing them) →
+all done. Rows: status pill, what's still local, Restore / Restore To… / Show Archive / Copy Restore Command,
+restores. "Freed so far" counts an offload only once both its copy and its original have left this Mac.
+
+**Deleting offload originals from the Trash (fork).** The one exception to "review-tier user files only go to the
+Trash". The offload records where its original landed in the Trash (`trashedPath`). `deleteTrashedOriginals`
+deletes exactly that item, never anything else in the Trash, and only if: it's directly in the Trash, it wasn't put
+back, the copy is reachable (iCloud: uploaded), the full manifest exists, and the item still matches it (kind, size
+and path of every entry; Finder's `.DS_Store` ignored). Anything else is refused and left alone. An item already
+gone (Trash emptied) is recorded as such. The original's state becomes `deleted`; a History entry records it.
+
 ## Done criteria for changes
 
 `swift build` and `swift test` pass with no new warnings; `scripts/bundle.sh` produces an app that launches; the

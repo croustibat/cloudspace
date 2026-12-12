@@ -384,6 +384,7 @@ func offloadCommand(_ args: Args) async throws {
         switch r.original {
         case .trashed(let d): state = "original trashed \(dateFormatter.string(from: d))"
         case .kept(let why): state = "original kept: \(why)"
+        case .deleted(let d): state = "original deleted from the Trash \(dateFormatter.string(from: d))"
         }
         print("  \(dateFormatter.string(from: m.createdAt))  \(lpad(fmt(m.payloadBytes), 9))  \(m.displayName)  [\(m.kind.rawValue)]")
         print("      \(m.archivePath)")

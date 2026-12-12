@@ -133,10 +133,14 @@ public struct OffloadRecord: Codable, Sendable, Identifiable, Hashable {
         case trashed(Date)
         /// Copy verified, but the original was left where it was (why).
         case kept(String)
+        /// Gone from this Mac: deleted from the Trash once its copy was confirmed, or the Trash was emptied.
+        case deleted(Date)
     }
 
     public var manifest: OffloadManifest
     public var original: OriginalState
+    /// Where the original landed in the Trash; nil for offloads made before it was recorded.
+    public var trashedPath: String? = nil
     public var restores: [Restore]
     /// True when this record was found on the NAS rather than created on this Mac.
     public var importedFromShare: Bool

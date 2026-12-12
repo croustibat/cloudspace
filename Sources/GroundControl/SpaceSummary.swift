@@ -49,21 +49,30 @@ public struct SpaceSummary: Sendable, Equatable {
     public var uploadingCount: Int
     /// Offloaded archives still on this Mac (uploading, or uploaded but not freed yet).
     public var localCopyBytes: Int64
+    /// Originals moved to the Trash that still take space here (Trash not emptied, or put back).
+    public var originalsCount: Int
+    public var originalsBytes: Int64
 
     public func freed(since date: Date) -> Int64 {
         freedBytes - (freedSeries.last { $0.date < date }?.bytes ?? 0)
     }
 
     public static func make(disk: DiskStatus, tiers: [Tier: Int64], movable: Int64, history: [HistoryEntry],
-                            records: [OffloadRecord], eviction: EvictionReport?) -> SpaceSummary {
+                            records: [OffloadRecord], eviction: EvictionReport?,
+                            originalsHere: Set<UUID> = []) -> SpaceSummary {
         let status = Dictionary((eviction?.results ?? []).map { ($0.id, $0) }, uniquingKeysWith: { a, _ in a })
         var gains: [(Date, Int64)] = []
         for entry in history where !entry.ruleIDs.contains(where: { $0.hasPrefix("offload:") }) && entry.reclaimedBytes > 0 {
             gains.append((entry.date, entry.reclaimedBytes))
         }
         let cleaned = gains.reduce(0) { $0 + $1.1 }
-        var moved: Int64 = 0, uploading = 0, local: Int64 = 0
+        var moved: Int64 = 0, uploading = 0, local: Int64 = 0, originals = 0, originalsBytes: Int64 = 0
         for record in records {
+            let originalHere = originalsHere.contains(record.id)
+            if originalHere, case .trashed = record.original {
+                originals += 1
+                originalsBytes += record.manifest.contentBytes
+            }
             switch status[record.id]?.status {
             case .notUploaded?:
                 uploading += 1
@@ -71,9 +80,9 @@ public struct SpaceSummary: Sendable, Equatable {
             case .wouldEvict?:
                 local += status[record.id]?.localBytes ?? 0
             default:
-                // ponytail: a trashed original counts as freed even if the Trash isn't emptied yet; the In iCloud
-                // screen will record where it went and check it.
-                guard case .trashed = record.original else { continue }
+                // Freed once both the copy and the original have left this Mac.
+                if originalHere { continue }
+                if case .kept = record.original { continue }
                 moved += record.manifest.contentBytes
                 gains.append((record.manifest.createdAt, record.manifest.contentBytes))
             }
@@ -88,13 +97,14 @@ public struct SpaceSummary: Sendable, Equatable {
             safe: tiers[.safe] ?? 0, rebuilds: tiers[.costsTime] ?? 0, review: tiers[.review] ?? 0, movable: movable,
             cleaned: cleaned, moved: moved, freedSeries: series,
             cloudCount: records.count, cloudBytes: records.reduce(0) { $0 + $1.manifest.payloadBytes },
-            uploadingCount: uploading, localCopyBytes: local)
+            uploadingCount: uploading, localCopyBytes: local, originalsCount: originals, originalsBytes: originalsBytes)
     }
 }
 
 extension GroundControlModel {
     public var spaceSummary: SpaceSummary {
         SpaceSummary.make(disk: disk, tiers: reclaimableByTier, movable: offloadCandidateTotal, history: history,
-                          records: offloadRecords, eviction: evictionPreview)
+                          records: offloadRecords, eviction: evictionPreview,
+                          originalsHere: Set(offloadRecords.filter(\.originalStillHere).map(\.id)))
     }
 }

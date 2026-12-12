@@ -266,8 +266,9 @@ public struct OffloadEngine: Sendable {
             let again = try SourceTree.walk(candidate.path)
             let diff = SourceTree.differences(walk.nodes, again.nodes)
             if !diff.isEmpty { throw OffloadError.sourceChanged(diff.joined(separator: "; ")) }
-            try remover.trash(candidate.path)
+            let landed = try remover.trash(candidate.path)
             record.original = .trashed(Date())
+            record.trashedPath = landed?.path(percentEncoded: false)
         } catch {
             let message = (error as? OffloadError)?.description ?? (error as? PathValidationError).map { "refused: \($0.description)" }
                 ?? error.localizedDescription
