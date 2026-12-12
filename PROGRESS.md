@@ -79,6 +79,13 @@ behaviour itself in `SPEC.md`. All milestones were built and verified in Novembe
   layout floor tuned on the real machine's sizes (read-only scan); fixture snapshots of the board, a filter, a
   rule's items, the picked state and the list below.
 
+## Redesign 3 — Move bubbles (fork)
+- **Built:** `BubblePack` (GroundControl), `MoveView` replacing the offload list (`OffloadView`); `FilterChip`
+  shared in `Theme.swift`. `DestinationBanner` and the offloaded list stay until the In iCloud step.
+- **Verified:** 216 tests (3 `BubblePack`: fit and gaps on the real machine's 24 biggest stale projects, radius
+  floor and proportions, edge cases); fixture snapshots of the bubbles, everything picked with the panel, and no
+  destination chosen. Real candidates counted read-only (71 stale projects) to size the bubble cap.
+
 ## Ideas / not built
 - Real-life check of notifications, login item and the notification's Quick Clean action.
 - Know when launched as a login item (currently the window always opens).

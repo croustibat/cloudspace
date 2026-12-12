@@ -175,6 +175,13 @@ its cleanable items; its corner button opens the rule's items (`RuleDetailView`,
 go back). Smaller rules, report-only rules, commands and errors are one line each below; rules that found nothing
 fold away. Category filters replace the sidebar categories. "Review and clean…" opens the existing review sheet.
 
+**Redesign, step 3: Move (fork). ✅** Offload candidates become bubbles (`BubblePack`: areas follow size, radius
+floored at a quarter of the biggest, exact gaps, packed into an ellipse matching the space), the 24 biggest only;
+the rest is a folded list. An amber dot marks git warnings. Clicking picks; the side panel lists what's picked
+with its path, how long it's been unused, warnings and "Remove … of build output first…" (hibernate first), or,
+with nothing picked, the three steps of a move. "Move N to iCloud…" opens the existing offload review. Kind
+filters; an amber strip when the destination is set but unavailable; a card to choose one when none is set.
+
 ## Done criteria for changes
 
 `swift build` and `swift test` pass with no new warnings; `scripts/bundle.sh` produces an app that launches; the
