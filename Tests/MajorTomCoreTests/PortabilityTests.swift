@@ -173,6 +173,19 @@ struct PortabilityTests {
         #expect(store.load().offloadDestination == nil)
     }
 
+    @Test func dataFolderFromBeforeTheRenameMovesOnce() throws {
+        let f = try Fixture()
+        try f.file("Library/Application Support/MajorTom/history.jsonl", bytes: 10)
+        #expect(AppSupport.moveLegacyDirectory(home: f.home))
+        #expect(f.exists(AppSupport.directory(home: f.home).appending(path: "history.jsonl")))
+        #expect(!f.exists(f.home.appending(path: "Library/Application Support/MajorTom")))
+        // With both folders there, nothing moves: CloudSpace's own data wins and the old folder is left alone.
+        try f.file("Library/Application Support/MajorTom/settings.json", bytes: 10)
+        #expect(!AppSupport.moveLegacyDirectory(home: f.home))
+        #expect(f.exists(f.home.appending(path: "Library/Application Support/MajorTom/settings.json")))
+        #expect(!AppSupport.moveLegacyDirectory(home: f.home.appending(path: "nobody")))
+    }
+
     // MARK: Offload without a NAS
 
     @Test func offloadWithoutADestinationDoesNothing() async throws {

@@ -232,7 +232,7 @@ private struct OwnBundleIDSection: View {
 }
 
 private struct AboutSettings: View {
-    private static let repository = URL(string: "https://github.com/tjlondon-npauctions/majortom")!
+    private static let repository = URL(string: "https://github.com/croustibat/cloudspace")!
 
     var body: some View {
         Form {
@@ -241,7 +241,7 @@ private struct AboutSettings: View {
                 LabeledContent("Source and releases") {
                     Link(Self.repository.absoluteString, destination: Self.repository)
                 }
-                Text("To update, run the install command from the README again, or download the latest release. CloudSpace is open source (MIT) and comes with no warranty.")
+                Text("To update, pull the latest source and run scripts/install-from-source.sh again. CloudSpace is open source (MIT) and comes with no warranty.")
                     .foregroundStyle(.secondary)
             }
         }

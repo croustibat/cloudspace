@@ -1,7 +1,7 @@
 #!/bin/zsh
-# Release build -> build/CloudSpace.app (the executable inside is still called MajorTom)
-# Release build -> build/CloudSpace.app (ad-hoc signed, universal arm64 + x86_64). The `majortom` CLI ships inside
-# the bundle at Contents/Helpers/majortom; build/majortom is a symlink to it.
+# Release build -> build/CloudSpace.app (ad-hoc signed, universal arm64 + x86_64; the executable inside is still
+# called MajorTom). The `cloudspace` CLI ships inside the bundle at Contents/Helpers/cloudspace; build/cloudspace is
+# a symlink to it.
 # OUT_DIR=<folder> builds there instead of build/ (e.g. while a copy in build/ is running).
 # ARCHS="arm64" builds for one architecture only (faster while developing). Default: "arm64 x86_64".
 # The version comes from the VERSION file (single source of truth); the minimum macOS from Package.swift
@@ -25,7 +25,7 @@ for arch in $ARCHS; do ARCH_FLAGS+=(--arch "$arch"); done
 BUNDLE_ID="${BUNDLE_ID:-com.croustibat.cloudspace}"
 
 swift build -c release $ARCH_FLAGS --product MajorTomApp
-swift build -c release $ARCH_FLAGS --product majortom
+swift build -c release $ARCH_FLAGS --product cloudspace
 BIN_DIR="$(swift build -c release $ARCH_FLAGS --show-bin-path)"
 
 # Minimum macOS as compiled in (Package.swift `platforms`), e.g. 15.0.
@@ -33,12 +33,12 @@ MIN_MACOS="$(vtool -show-build "$BIN_DIR/MajorTomApp" | awk '/minos/ { print $2;
 if [[ -z "$MIN_MACOS" ]]; then echo "Couldn't read the minimum macOS from the binary" >&2; exit 1; fi
 
 rm -rf "$APP"
-# MacOS/MajorTom and a MacOS/majortom would collide on a case-insensitive volume, so the CLI goes in Helpers.
+# The CLI goes in Helpers, apart from the app's executable (install.sh and AppVersion expect it there).
 mkdir -p "$APP/Contents/MacOS" "$APP/Contents/Helpers" "$APP/Contents/Resources"
 cp "$BIN_DIR/MajorTomApp" "$APP/Contents/MacOS/MajorTom"
-cp "$BIN_DIR/majortom" "$APP/Contents/Helpers/majortom"
-rm -f "$OUT/majortom"
-ln -s "CloudSpace.app/Contents/Helpers/majortom" "$OUT/majortom"
+cp "$BIN_DIR/cloudspace" "$APP/Contents/Helpers/cloudspace"
+rm -f "$OUT/majortom" "$OUT/cloudspace"   # build/majortom: the link's name before the rename
+ln -s "CloudSpace.app/Contents/Helpers/cloudspace" "$OUT/cloudspace"
 
 # App icon: drawn by scripts/make-icon.swift (CoreGraphics) -> iconset -> .icns. design/AppIcon.icns is the
 # committed output; the 512 px previews of all candidates live in design/icon-candidates/.
@@ -72,7 +72,7 @@ cat > "$APP/Contents/Info.plist" <<PLIST
 PLIST
 
 # Ad-hoc signatures only (no Developer ID, not notarised): nested code first, then the bundle.
-codesign --force --sign - --timestamp=none --identifier "${BUNDLE_ID}.cli" "$APP/Contents/Helpers/majortom"
+codesign --force --sign - --timestamp=none --identifier "${BUNDLE_ID}.cli" "$APP/Contents/Helpers/cloudspace"
 codesign --force --sign - --timestamp=none "$APP"
 codesign --verify --strict --verbose=1 "$APP"
 echo "Built $APP (version $VERSION, macOS $MIN_MACOS+, $(lipo -archs "$APP/Contents/MacOS/MajorTom"))"

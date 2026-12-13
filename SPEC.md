@@ -1,6 +1,7 @@
-# Major Tom — spec (as built)
+# CloudSpace — spec (as built)
 
-Personal, developer-oriented disk cleaner for macOS ("Ground Control to Major Tom: you're running out of space").
+Personal, developer-oriented disk cleaner for macOS. A fork of Major Tom: the Swift modules keep their Major Tom
+names; what users see (app, `cloudspace` CLI, data folder) is CloudSpace.
 No sandbox, no App Store, ad-hoc signed (not notarised); released as a universal zip on GitHub Releases with a
 `curl | bash` installer. Runs on macOS 15 or later (macOS 26 styling where available), Apple Silicon or Intel;
 nothing in it assumes a particular user, folder layout, toolchain or NAS.
@@ -17,7 +18,7 @@ nothing in it assumes a particular user, folder layout, toolchain or NAS.
    not reached through a symlink escaping it. Trash-only rules additionally refuse paths inside a repository,
    project, package or app-managed library.
 4. Never use `sudo`. Admin-only fixes are shown as a command for the user to run.
-5. Every real clean, hibernation and offload is appended to `~/Library/Application Support/MajorTom/history.jsonl`.
+5. Every real clean, hibernation and offload is appended to `~/Library/Application Support/CloudSpace/history.jsonl`.
 
 ## Stack and layout
 
@@ -30,10 +31,10 @@ Sources/GroundControl/  @MainActor @Observable view models, AppEnvironment (live
 Sources/MajorTomApp/    SwiftUI app: main window + MenuBarExtra + Settings
 Sources/majortom/       CLI: scan, rules, clean [--execute], history, projects, offload (JSON with --json)
 Tests/                  Swift Testing, fixture-based (MajorTomCoreTests, GroundControlTests)
-VERSION                 the version (single source of truth -> Info.plist -> app About tab and `majortom --version`)
+VERSION                 the version (single source of truth -> Info.plist -> app About tab and `cloudspace --version`)
 install.sh              end-user installer: downloads a GitHub release, verifies SHA-256, installs, no sudo
-scripts/bundle.sh       universal release build -> build/MajorTom.app (CLI in Contents/Helpers; icon; ad-hoc codesign)
-scripts/release.sh      tests + clean build + checks + MajorTom-<version>.zip + .sha256; prints `gh release create`
+scripts/bundle.sh       universal release build -> build/CloudSpace.app (CLI in Contents/Helpers; icon; ad-hoc codesign)
+scripts/release.sh      tests + clean build + checks + CloudSpace-<version>.zip + .sha256; prints `gh release create`
 scripts/install-from-source.sh  bundle + copy to /Applications (or ~/Applications), no sudo
 scripts/make-icon.swift draws the app icon (CoreGraphics) -> design/AppIcon.icns
 ```
@@ -107,7 +108,7 @@ struct Rule {
 | Installer leftovers | `.dmg/.pkg/.mpkg/.zip/.xip` in Downloads | review | Trash only; mounted images protected |
 | Leftovers from removed apps | bundle-ID folders in Application Support, Caches, Containers (+ companions) | review | Trash only; see M5 |
 
-## Settings (`~/Library/Application Support/MajorTom/settings.json`)
+## Settings (`~/Library/Application Support/CloudSpace/settings.json`)
 
 Tolerant JSON (missing keys keep defaults; `version` = 2). Project roots (unset = detect the usual folders:
 `~/WebstormProjects`, `~/Projects`, `~/Developer`, `~/Code`, `~/dev`, `~/src`, `~/repos`, `~/workspace`, `~/git`,
@@ -157,7 +158,7 @@ manifests found on the share. No folder chosen → the Offload view asks for one
 
 **iCloud Drive destination (fork). ✅** The destination may also be a folder in iCloud Drive. The offload itself is
 unchanged (copy → verify → manifest → Trash), but the copy lands on this Mac's disk and macOS uploads it; "Free
-Local Copies" / `majortom offload --evict --execute` then evicts the payload of every archive macOS reports as
+Local Copies" / `cloudspace offload --evict --execute` then evicts the payload of every archive macOS reports as
 uploaded (never `manifest.json`, never anything not uploaded, nothing deleted). An evicted archive downloads again
 when restored. iCloud Drive's 50 GB per-file limit is enforced before copying.
 
@@ -202,6 +203,11 @@ cumulative step chart (Swift Charts) from the first gain to today. One row per a
 happened in words, a status (done, in progress for a move still partly on this Mac, partly done, failed) and a
 size that is never negative: a clean shows its measured gain, or its estimate when the disk changed meanwhile;
 a move shows what was copied (its measured delta is negative). A row opens to its items, errors and leftovers.
+
+**Rename (fork). ✅** What users see is CloudSpace: the app, the `cloudspace` CLI (`Contents/Helpers/cloudspace`),
+the data folder `~/Library/Application Support/CloudSpace`, the README, the release zip and `install.sh`. The app
+and the CLI rename a `…/MajorTom` folder from before the rename once at start-up, unless `CloudSpace` already
+exists. Swift modules, the executable `MajorTom` and the `MAJORTOM_*` dev variables keep their names.
 
 ## Done criteria for changes
 

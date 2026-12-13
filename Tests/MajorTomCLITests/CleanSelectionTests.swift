@@ -107,7 +107,7 @@ struct CleanSelectionTests {
         let other2 = try f.oldFile("Desktop/notes-2018.txt")
 
         guard case .run(let inv) = try CLI.parse(
-            ["majortom", "clean", "--rule", "old-files", "--item=\(target.path)", "--execute"]) else {
+            ["cloudspace", "clean", "--rule", "old-files", "--item=\(target.path)", "--execute"]) else {
             Issue.record("expected a runnable clean"); return
         }
         #expect(inv.has("--execute"))

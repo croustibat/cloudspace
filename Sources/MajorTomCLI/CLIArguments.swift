@@ -1,6 +1,6 @@
 import Foundation
 
-// Strict argument parsing for the `majortom` CLI (no third-party dependency needed for six subcommands).
+// Strict argument parsing for the `cloudspace` CLI (no third-party dependency needed for six subcommands).
 //
 // Every command lists the flags it accepts. Anything else (an unknown or misspelt flag, a valued flag without its
 // value, a repeated single-value flag, `=value` on a boolean flag, a stray positional argument) is an error, so a
@@ -16,9 +16,9 @@ public struct CLIError: Error, Equatable, Sendable {
 /// The flags one command accepts.
 public struct CommandSpec: Sendable {
     public var name: String
-    /// One-line synopsis, e.g. `majortom rules [--json]`.
+    /// One-line synopsis, e.g. `cloudspace rules [--json]`.
     public var synopsis: String
-    /// Extra explanation printed under the synopsis by `majortom <command> --help`.
+    /// Extra explanation printed under the synopsis by `cloudspace <command> --help`.
     public var details: String
     /// Flags that take a value and may be repeated (`--rule a --rule b`).
     public var repeatable: Set<String> = []
@@ -42,7 +42,7 @@ public enum CLI {
     public static let commands: [CommandSpec] = [
         CommandSpec(
             name: "scan",
-            synopsis: "majortom scan [--rule <id>]... [--items] [--json] [--large-mb N] [--old-days N] [--old-min-mb N]",
+            synopsis: "cloudspace scan [--rule <id>]... [--items] [--json] [--large-mb N] [--old-days N] [--old-min-mb N]",
             details: """
             Scans every enabled rule (or only the --rule ones) and reports what could be reclaimed. Read-only.
             --large-mb / --old-days / --old-min-mb override the Files thresholds from Settings
@@ -51,27 +51,27 @@ public enum CLI {
             repeatable: ["--rule"], single: ["--large-mb", "--old-days", "--old-min-mb"],
             numeric: ["--large-mb", "--old-days", "--old-min-mb"], booleans: ["--items", "--json"]),
         CommandSpec(
-            name: "rules", synopsis: "majortom rules [--json]",
+            name: "rules", synopsis: "cloudspace rules [--json]",
             details: "Lists every rule with its id, tier and impact.",
             booleans: ["--json"]),
         CommandSpec(
             name: "clean",
-            synopsis: "majortom clean --rule <id> [--item <id>]... [--flagged] [--action <id>] [--execute] [--json]",
+            synopsis: "cloudspace clean --rule <id> [--item <id>]... [--flagged] [--action <id>] [--execute] [--json]",
             details: """
             clean is a DRY RUN unless --execute is given. Without --item or --flagged, every cleanable
             item of the rule is selected (protected and report-only items are never touched).
             Each --item must name exactly one cleanable item of the rule (by id or display name;
-            see `majortom scan --rule <id> --json`), otherwise nothing is cleaned. --flagged keeps
+            see `cloudspace scan --rule <id> --json`), otherwise nothing is cleaned. --flagged keeps
             only flagged items. --action runs a rule-level action instead and can't be combined
             with --item or --flagged.
             """,
             repeatable: ["--item"], single: ["--rule", "--action"], booleans: ["--flagged", "--execute", "--json"]),
         CommandSpec(
-            name: "history", synopsis: "majortom history [--json]",
+            name: "history", synopsis: "cloudspace history [--json]",
             details: "Lists past cleans and how much space each reclaimed.",
             booleans: ["--json"]),
         CommandSpec(
-            name: "projects", synopsis: "majortom projects [--stale] [--dirs] [--json]",
+            name: "projects", synopsis: "cloudspace projects [--stale] [--dirs] [--json]",
             details: """
             projects lists projects under the configured roots with their strippable
             directories (sizes, restore commands, git warnings). It never changes anything;
@@ -79,7 +79,7 @@ public enum CLI {
             """,
             booleans: ["--stale", "--dirs", "--json"]),
         CommandSpec(
-            name: "offload", synopsis: "majortom offload [--candidates] [--evict [--execute]] [--json]",
+            name: "offload", synopsis: "cloudspace offload [--candidates] [--evict [--execute]] [--json]",
             details: """
             offload shows whether the destination is a mounted network share or a folder in
             iCloud Drive, and what has been offloaded (with each archive's restore command).
@@ -97,19 +97,19 @@ public enum CLI {
 
     public static var usage: String {
         """
-        majortom — Ground Control's command line
+        cloudspace — CloudSpace's command line
 
         USAGE
         \(commands.map { "  " + $0.synopsis }.joined(separator: "\n"))
-          majortom help [<command>]      (or --help / -h anywhere)
-          majortom --version             (or `majortom version`)
+          cloudspace help [<command>]      (or --help / -h anywhere)
+          cloudspace --version             (or `cloudspace version`)
 
         clean is a DRY RUN unless --execute is given. Without --item or --flagged, every
         cleanable item of the rule is selected (protected and report-only items are never
         touched); an --item that matches nothing is an error, never "everything".
 
         projects and offload only list; hibernating, offloading and restoring are done in the app.
-        Run `majortom <command> --help` for details.
+        Run `cloudspace <command> --help` for details.
         """
     }
 
@@ -159,7 +159,7 @@ extension CLI {
         // --help / -h anywhere wins: print help, do nothing else.
         if args.contains(where: { helpFlags.contains($0) }) {
             if helpFlags.contains(first) {
-                // `majortom --help [command]`
+                // `cloudspace --help [command]`
                 let next = args.dropFirst().first { !helpFlags.contains($0) }
                 if let next, !next.hasPrefix("-"), spec(next) != nil { return .help(command: next) }
                 return .help(command: nil)
@@ -185,7 +185,7 @@ extension CLI {
 
         var inv = Invocation(command: first)
         func fail(_ message: String) -> CLIError {
-            CLIError("majortom \(spec.name): \(message)\n\n\(spec.usage)")
+            CLIError("cloudspace \(spec.name): \(message)\n\n\(spec.usage)")
         }
 
         var i = 1

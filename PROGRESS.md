@@ -108,6 +108,14 @@ behaviour itself in `SPEC.md`. All milestones were built and verified in Novembe
   estimate, failed and partial runs, hibernation / eviction / original deletion); fixture snapshots with one
   action of each kind and empty.
 
+## Rename (fork)
+- **Built:** CLI product `cloudspace` (help, errors, `--version`, bundle helper, `build/cloudspace`); data folder
+  `Application Support/CloudSpace` with `AppSupport.moveLegacyDirectory` at app and CLI start-up; README rewritten
+  for the fork with new fixture screenshots; `install.sh`, `release.sh`, `install-from-source.sh` and the About tab
+  point at croustibat/cloudspace and `CloudSpace.app`; "Ground Control" wording removed from user-facing text.
+- **Verified:** `dataFolderFromBeforeTheRenameMovesOnce` (moves once, never over an existing CloudSpace folder);
+  CLI tests on the new name; `bash -n install.sh`. Not verified: `install.sh` against a real release (none yet).
+
 ## Ideas / not built
 - Real-life check of notifications, login item and the notification's Quick Clean action.
 - Know when launched as a login item (currently the window always opens).

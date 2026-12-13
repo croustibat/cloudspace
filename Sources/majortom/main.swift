@@ -82,7 +82,7 @@ func scanCommand(_ args: Args) async throws {
     let wanted = args.all("--rule")
     for id in wanted where !all.contains(where: { $0.id == id }) {
         let disabled = RuleCatalogue.all.contains { $0.id == id }
-        throw CLIError(disabled ? "rule \(id) is disabled in Settings" : "unknown rule: \(id) (see `majortom rules`)")
+        throw CLIError(disabled ? "rule \(id) is disabled in Settings" : "unknown rule: \(id) (see `cloudspace rules`)")
     }
     let rules = wanted.isEmpty ? all : all.filter { wanted.contains($0.id) }
     let scanner = Scanner(rules: rules, context: context)
@@ -160,7 +160,7 @@ func cleanCommand(_ args: Args) async throws {
     guard let ruleID = args.value("--rule") else { throw CLIError(CLI.help(for: "clean")) }
     let context = makeContext()
     guard let rule = RuleCatalogue.all.first(where: { $0.id == ruleID }) else {
-        throw CLIError("unknown rule: \(ruleID) (see `majortom rules`)")
+        throw CLIError("unknown rule: \(ruleID) (see `cloudspace rules`)")
     }
     let execute = args.has("--execute")
     let engine = CleanEngine(context: context)
@@ -207,7 +207,7 @@ func cleanCommand(_ args: Args) async throws {
 func historyCommand(_ args: Args) throws {
     let entries = HistoryLog().entries()
     if args.has("--json") { try printJSON(entries); return }
-    if entries.isEmpty { print("No cleans yet. Ground Control has nothing to report."); return }
+    if entries.isEmpty { print("No cleans yet."); return }
     for e in entries {
         print("\(e.date)  \(e.ruleIDs.joined(separator: ","))  \(e.items.count) items  reclaimed \(fmt(e.reclaimedBytes)) (est. \(fmt(e.estimatedBytes)))")
     }
@@ -407,12 +407,13 @@ func offloadCommand(_ args: Args) async throws {
     print("\n\(candidates.count) candidates, \(fmt(total))")
 }
 
+AppSupport.moveLegacyDirectory()
 do {
     switch try CLI.parse(CommandLine.arguments) {
     case .help(let command):
         print(CLI.help(for: command))
     case .version:
-        print("majortom \(AppVersion.current)")
+        print("cloudspace \(AppVersion.current)")
     case .run(let args):
         switch args.command {
         case "scan": try await scanCommand(args)

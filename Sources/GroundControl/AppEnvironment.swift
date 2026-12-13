@@ -54,6 +54,7 @@ public struct AppEnvironment: Sendable {
     }
 
     public static func live() -> AppEnvironment {
+        AppSupport.moveLegacyDirectory()
         let store = SettingsStore()
         return AppEnvironment(rules: RuleCatalogue.all, context: RuleContext(settings: store.load()),
                               history: HistoryLog(), settingsStore: store)

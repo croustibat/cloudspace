@@ -1,22 +1,22 @@
 #!/bin/bash
-# Major Tom installer: downloads a prebuilt release from GitHub and installs it. No Xcode needed, never uses sudo.
+# CloudSpace installer: downloads a prebuilt release from GitHub and installs it. No Xcode needed, never uses sudo.
 #
-#   curl -fsSL https://raw.githubusercontent.com/tjlondon-npauctions/majortom/main/install.sh | bash
+#   curl -fsSL https://raw.githubusercontent.com/croustibat/cloudspace/main/install.sh | bash
 #
 # Options (when piping, pass them after `bash -s --`, e.g. `... | bash -s -- --dir ~/Applications`):
 #   --version X     install release X (e.g. 1.0.0) instead of the latest
-#   --dir PATH      install MajorTom.app into PATH (default: /Applications, or ~/Applications if that isn't writable)
-#   --uninstall     remove MajorTom.app and the `majortom` command link; your settings and history are kept
+#   --dir PATH      install CloudSpace.app into PATH (default: /Applications, or ~/Applications if that isn't writable)
+#   --uninstall     remove CloudSpace.app and the `cloudspace` command link; your settings and history are kept
 #   -h, --help      show this help
 #
 # What it does, in order:
 #   1. checks this Mac is supported (macOS 15 or later, Apple Silicon or Intel)
-#   2. downloads MajorTom-<version>.zip and its .sha256 file from the GitHub release into a temporary folder
+#   2. downloads CloudSpace-<version>.zip and its .sha256 file from the GitHub release into a temporary folder
 #   3. verifies the SHA-256 checksum and the app's (ad-hoc) code signature, and unpacks it there
-#   4. quits a running copy of Major Tom at the install location (asks it to quit; never force-kills it)
+#   4. quits a running copy of CloudSpace at the install location (asks it to quit; never force-kills it)
 #   5. moves the new app into place, replacing the old one only once the new one is ready
-#   6. removes the quarantine attribute from the installed MajorTom.app (and nothing else); see the README
-#   7. links the `majortom` command into ~/.local/bin or ~/bin if one of them is on your PATH
+#   6. removes the quarantine attribute from the installed CloudSpace.app (and nothing else); see the README
+#   7. links the `cloudspace` command into ~/.local/bin or ~/bin if one of them is on your PATH
 # Re-run it any time to update. Nothing is changed if any step fails.
 #
 # Testing hooks (for developing this script; you don't need them):
@@ -28,11 +28,11 @@
 # Everything runs from main(), called on the last line, so a partially downloaded script does nothing.
 set -euo pipefail
 
-REPO="tjlondon-npauctions/majortom"
-APP_NAME="MajorTom.app"
-APP_EXECUTABLE="MajorTom"        # CFBundleExecutable: identifies a Major Tom bundle before anything is replaced
-BUNDLE_ID="uk.co.tom-jordan.majortom"
-CLI_IN_BUNDLE="Contents/Helpers/majortom"
+REPO="croustibat/cloudspace"
+APP_NAME="CloudSpace.app"
+APP_EXECUTABLE="MajorTom"        # CFBundleExecutable: identifies a CloudSpace bundle before anything is replaced
+BUNDLE_ID="com.croustibat.cloudspace"
+CLI_IN_BUNDLE="Contents/Helpers/cloudspace"
 # What the release is built for. scripts/release.sh checks these against the built binary.
 MIN_MACOS="15.0"
 SUPPORTED_ARCHS="arm64 x86_64"
@@ -55,11 +55,11 @@ usage() {
 Usage: install.sh [--version X] [--dir PATH] [--uninstall]
 
   --version X     install release X (e.g. 1.0.0) instead of the latest
-  --dir PATH      install MajorTom.app into PATH (default: /Applications, or ~/Applications if not writable)
-  --uninstall     remove MajorTom.app and the `majortom` command link; your settings and history are kept
+  --dir PATH      install CloudSpace.app into PATH (default: /Applications, or ~/Applications if not writable)
+  --uninstall     remove CloudSpace.app and the `cloudspace` command link; your settings and history are kept
 
 When piping into bash, pass options after `bash -s --`, e.g.
-  curl -fsSL https://raw.githubusercontent.com/tjlondon-npauctions/majortom/main/install.sh | bash -s -- --version 1.0.0
+  curl -fsSL https://raw.githubusercontent.com/croustibat/cloudspace/main/install.sh | bash -s -- --version 1.0.0
 EOF
 }
 
@@ -93,21 +93,21 @@ version_at_least() {
 }
 
 check_system() {
-    [[ "$(uname -s)" == "Darwin" ]] || die "Major Tom is a macOS app; this isn't a Mac."
+    [[ "$(uname -s)" == "Darwin" ]] || die "CloudSpace is a macOS app; this isn't a Mac."
     local os arch
     os="${MAJORTOM_INSTALL_FAKE_OS_VERSION:-$(sw_vers -productVersion)}"
     arch="${MAJORTOM_INSTALL_FAKE_ARCH:-$(uname -m)}"
     [[ "$os" =~ ^[0-9]+(\.[0-9]+)*$ ]] || die "couldn't read the macOS version (got '$os')."
     version_at_least "$os" "$MIN_MACOS" ||
-        die "Major Tom needs macOS $MIN_MACOS or later; this Mac runs macOS $os."
+        die "CloudSpace needs macOS $MIN_MACOS or later; this Mac runs macOS $os."
     case " $SUPPORTED_ARCHS " in
         *" $arch "*) ;;
-        *) die "Major Tom is built for $SUPPORTED_ARCHS; this Mac is $arch." ;;
+        *) die "CloudSpace is built for $SUPPORTED_ARCHS; this Mac is $arch." ;;
     esac
     say "macOS $os on $arch: supported."
 }
 
-# A Major Tom bundle (not just anything called MajorTom.app)?
+# A CloudSpace bundle (not just anything called CloudSpace.app)?
 is_major_tom() {
     [[ -d "$1" ]] && [[ "$(/usr/libexec/PlistBuddy -c 'Print :CFBundleExecutable' "$1/Contents/Info.plist" 2>/dev/null)" == "$APP_EXECUTABLE" ]]
 }
@@ -144,7 +144,7 @@ sha256_of() { shasum -a 256 "$1" | awk '{ print $1 }'; }
 # Escapes a path for use in an extended regular expression.
 regex_escape() { printf '%s' "$1" | sed 's/[][\.*^$+?(){}|]/\\&/g'; }
 
-# PIDs of Major Tom processes running from the app at $1 (only that copy, not one elsewhere).
+# PIDs of CloudSpace processes running from the app at $1 (only that copy, not one elsewhere).
 pids_running_from() {
     pgrep -f "^$(regex_escape "$1")/Contents/MacOS/$APP_EXECUTABLE( |\$)" 2>/dev/null || true
 }
@@ -153,7 +153,7 @@ quit_running_copy() { # app path
     local pids pid waited=0
     pids="$(pids_running_from "$1")"
     [[ -n "$pids" ]] || return 0
-    step "Asking the running Major Tom ($1) to quit"
+    step "Asking the running CloudSpace ($1) to quit"
     for pid in $pids; do
         # The same as choosing Quit: a quit request to that one process. It can clean up and save first.
         osascript -l JavaScript -e "ObjC.import('AppKit'); \$.NSRunningApplication.runningApplicationWithProcessIdentifier($pid).terminate()" \
@@ -161,14 +161,14 @@ quit_running_copy() { # app path
     done
     while [[ -n "$(pids_running_from "$1")" ]]; do
         if ((waited >= 20)); then
-            die "Major Tom is still running from $1. Quit it (menu bar icon > Quit) and run this again."
+            die "CloudSpace is still running from $1. Quit it (menu bar icon > Quit) and run this again."
         fi
         sleep 0.5
         waited=$((waited + 1))
     done
 }
 
-# --- the `majortom` command -------------------------------------------------------------------------------------
+# --- the `cloudspace` command -------------------------------------------------------------------------------------
 
 # User-writable bin folders in your home that are on PATH, in order of preference.
 bin_dirs_on_path() {
@@ -179,7 +179,7 @@ bin_dirs_on_path() {
     return 0
 }
 
-# A `majortom` link we made (points into a MajorTom.app), safe to replace or remove.
+# A `cloudspace` link we made (points into a CloudSpace.app), safe to replace or remove.
 is_our_link() {
     [[ -L "$1" ]] && [[ "$(readlink "$1")" == *"/$APP_NAME/$CLI_IN_BUNDLE" ]]
 }
@@ -189,13 +189,13 @@ link_cli() {
     dir="$(bin_dirs_on_path | head -n 1)"
     if [[ -z "$dir" ]]; then
         say "Command line tool: $TARGET/$CLI_IN_BUNDLE"
-        say "  (no ~/.local/bin or ~/bin on your PATH; to use it as 'majortom', link it into a folder on your PATH:"
-        say "   ln -s \"$TARGET/$CLI_IN_BUNDLE\" ~/.local/bin/majortom)"
+        say "  (no ~/.local/bin or ~/bin on your PATH; to use it as 'cloudspace', link it into a folder on your PATH:"
+        say "   ln -s \"$TARGET/$CLI_IN_BUNDLE\" ~/.local/bin/cloudspace)"
         return 0
     fi
-    link="$dir/majortom"
+    link="$dir/cloudspace"
     if [[ -e "$link" || -L "$link" ]] && ! is_our_link "$link"; then
-        say "Not linking the command line tool: $link already exists and isn't from Major Tom."
+        say "Not linking the command line tool: $link already exists and isn't from CloudSpace."
         say "  It is at $TARGET/$CLI_IN_BUNDLE"
         return 0
     fi
@@ -217,11 +217,11 @@ install_app() { # requested version (may be empty), install dir
         step "Finding the latest release"
         version="$(latest_version)"
     fi
-    local zip="MajorTom-$version.zip"
+    local zip="CloudSpace-$version.zip"
     local url="$BASE_URL/download/v$version"
-    say "Major Tom $version"
+    say "CloudSpace $version"
 
-    WORK_DIR="$(mktemp -d "${TMPDIR:-/tmp}/majortom-install.XXXXXX")"
+    WORK_DIR="$(mktemp -d "${TMPDIR:-/tmp}/cloudspace-install.XXXXXX")"
     step "Downloading $url/$zip"
     fetch "$url/$zip" "$WORK_DIR/$zip"
     fetch "$url/$zip.sha256" "$WORK_DIR/$zip.sha256"
@@ -248,17 +248,17 @@ install_app() { # requested version (may be empty), install dir
     if [[ ! -d "$dir" ]]; then mkdir -p "$dir" || die "couldn't create $dir."; fi
     [[ -w "$dir" ]] || die "$dir isn't writable (this installer never uses sudo). Try --dir ~/Applications."
     if [[ -e "$TARGET" || -L "$TARGET" ]]; then
-        is_major_tom "$TARGET" || die "$TARGET exists but isn't Major Tom; not touching it."
-        say "Replacing Major Tom $(bundle_version "$TARGET") at $TARGET"
+        is_major_tom "$TARGET" || die "$TARGET exists but isn't CloudSpace; not touching it."
+        say "Replacing CloudSpace $(bundle_version "$TARGET") at $TARGET"
     fi
 
     # Copy into the destination folder first (same volume, so the final step is a rename), then swap.
     step "Installing to $TARGET"
-    INCOMING="$dir/.MajorTom-incoming-$$.app"
+    INCOMING="$dir/.CloudSpace-incoming-$$.app"
     ditto "$staged" "$INCOMING" || die "couldn't copy the app into $dir."
     quit_running_copy "$TARGET"
     if [[ -e "$TARGET" ]]; then
-        BACKUP="$dir/.MajorTom-previous-$$.app"
+        BACKUP="$dir/.CloudSpace-previous-$$.app"
         mv "$TARGET" "$BACKUP" || { BACKUP=""; die "couldn't move the old app aside."; }
     fi
     mv "$INCOMING" "$TARGET" || die "couldn't move the app into place."
@@ -271,11 +271,11 @@ install_app() { # requested version (may be empty), install dir
     link_cli
 
     say ""
-    say "Major Tom $version is installed at $TARGET"
+    say "CloudSpace $version is installed at $TARGET"
     say ""
     say "Next steps:"
     say "  1. Open it:  open \"$TARGET\""
-    say "  2. Optional but recommended: System Settings > Privacy & Security > Full Disk Access, turn on Major Tom"
+    say "  2. Optional but recommended: System Settings > Privacy & Security > Full Disk Access, turn on CloudSpace"
     say "     (without it the Trash and some app data can't be measured). After an update macOS may ask again."
     say "  3. Read what each item costs before you clean it. Nothing is removed without your review."
     say ""
@@ -288,22 +288,22 @@ uninstall_app() { # install dir (may be empty: look in the usual places)
     if [[ -n "$dir" ]]; then candidates=("$dir/$APP_NAME"); else candidates=("/Applications/$APP_NAME" "$HOME/Applications/$APP_NAME"); fi
     for app in "${candidates[@]}"; do
         [[ -e "$app" ]] || continue
-        if ! is_major_tom "$app"; then say "$app isn't Major Tom; leaving it."; continue; fi
+        if ! is_major_tom "$app"; then say "$app isn't CloudSpace; leaving it."; continue; fi
         TARGET="$app"
         quit_running_copy "$app"
         rm -rf "$app"
         say "Removed $app"
         found=1
     done
-    for link in "$HOME/.local/bin/majortom" "$HOME/bin/majortom"; do
+    for link in "$HOME/.local/bin/cloudspace" "$HOME/bin/cloudspace"; do
         if is_our_link "$link"; then rm -f "$link"; say "Removed $link"; fi
     done
-    [[ $found -eq 1 ]] || say "No Major Tom app found in: $candidates"
+    [[ $found -eq 1 ]] || say "No CloudSpace app found in: $candidates"
     say ""
     say "Your settings and history were kept:"
-    say "  $HOME/Library/Application Support/MajorTom"
+    say "  $HOME/Library/Application Support/CloudSpace"
     say "  $HOME/Library/Preferences/$BUNDLE_ID.plist"
-    say "Delete those yourself if you don't want them. If you had turned on 'Open at login', remove Major Tom from"
+    say "Delete those yourself if you don't want them. If you had turned on 'Open at login', remove CloudSpace from"
     say "System Settings > General > Login Items."
 }
 

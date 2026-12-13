@@ -4,11 +4,11 @@ import Testing
 @testable import MajorTomCore
 
 private func parse(_ args: String...) throws(CLIError) -> ParsedCommand {
-    try CLI.parse(["majortom"] + args)
+    try CLI.parse(["cloudspace"] + args)
 }
 
 private func run(_ args: String...) throws -> Invocation {
-    guard case .run(let inv) = try CLI.parse(["majortom"] + args) else {
+    guard case .run(let inv) = try CLI.parse(["cloudspace"] + args) else {
         Issue.record("expected a runnable command for \(args)")
         throw CLIError("not runnable")
     }
@@ -19,7 +19,7 @@ private func run(_ args: String...) throws -> Invocation {
 private func failure(_ args: String...) -> CLIError? { failure(args) }
 
 private func failure(_ args: [String]) -> CLIError? {
-    do { _ = try CLI.parse(["majortom"] + args); return nil } catch { return error }
+    do { _ = try CLI.parse(["cloudspace"] + args); return nil } catch { return error }
 }
 
 @Suite("CLI: argument parsing")
@@ -48,7 +48,7 @@ struct CLIArgumentsTests {
             #expect(error != nil, "\(args) should fail")
             #expect(error?.message.contains("unknown option: \(bad)") == true, "\(args): \(error?.message ?? "")")
             #expect(error?.message.contains("USAGE") == true)
-            #expect(error?.message.contains("majortom \(args[0])") == true)
+            #expect(error?.message.contains("cloudspace \(args[0])") == true)
         }
     }
 
@@ -139,10 +139,10 @@ struct CLIArgumentsTests {
 
     @Test func helpTextIsPerCommand() {
         let clean = CLI.help(for: "clean")
-        #expect(clean.contains("majortom clean --rule <id>"))
+        #expect(clean.contains("cloudspace clean --rule <id>"))
         #expect(clean.contains("DRY RUN"))
-        #expect(!clean.contains("majortom scan [--rule"))
-        #expect(CLI.help(for: nil).contains("majortom offload"))
+        #expect(!clean.contains("cloudspace scan [--rule"))
+        #expect(CLI.help(for: nil).contains("cloudspace offload"))
         for spec in CLI.commands { #expect(CLI.usage.contains(spec.synopsis)) }
     }
 
