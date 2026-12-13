@@ -1,6 +1,6 @@
-# Major Tom — notes for working on this repo
+# CloudSpace (a fork of Major Tom) — notes for working on this repo
 
-Personal macOS disk cleaner for developers (macOS 15+, universal) (SwiftUI app + menu bar + `majortom` CLI). Finds dev-tool caches,
+Personal macOS disk cleaner for developers (macOS 15+, universal) (SwiftUI app + menu bar + `cloudspace` CLI). Finds dev-tool caches,
 explains what deleting each costs, removes only what the user confirms; also hibernates stale projects, lists
 large/old files and removed apps' leftovers, and offloads to a NAS. `SPEC.md` is the spec (as built),
 `PROGRESS.md` the per-milestone record, `README.md` the user-facing doc.
@@ -22,14 +22,14 @@ check as an error. SF Symbols must exist in macOS 15 (they'd render blank, not f
 - `Sources/MajorTomCLI` — the CLI's strict argument parser (per-command allowed flags in `CLI.commands`, usage
   text) and `CleanSelection` (`--item`/`--flagged` → exact items). Unknown/misspelt flags, missing values, repeated
   single-value flags and stray arguments are errors; a filter that matches nothing fails, never widens to the rule.
-- `Sources/majortom` — CLI commands (`main.swift`). Read-only except `clean --execute` and `offload --evict --execute`
+- `Sources/majortom` — CLI commands (`main.swift`; the product and binary are `cloudspace`). Read-only except `clean --execute` and `offload --evict --execute`
   (frees local copies of archives already uploaded to iCloud Drive; deletes nothing).
 - `Tests/MajorTomCoreTests`, `Tests/GroundControlTests`, `Tests/MajorTomCLITests` — Swift Testing, fixture homes in
   `$TMPDIR` only.
 
 ## Hard safety rules (also while developing)
 
-1. Never clean, trash, hibernate or offload anything real. Real-machine runs are scan/list only (`majortom scan`,
+1. Never clean, trash, hibernate or offload anything real. Real-machine runs are scan/list only (`cloudspace scan`,
    `projects`, `offload`, dry-run `clean` without `--execute`, or the app without confirming anything).
 2. Flows are exercised in fixture mode or tests: fake home in `$TMPDIR/MajorTomFixture-*` / `MajorTomTests-*`,
    simulated commands (`SimulatedRunner`/`FakeRunner`), fixture Trash folder (`FolderTrashRemover`), fake NAS.
@@ -40,20 +40,23 @@ check as an error. SF Symbols must exist in macOS 15 (they'd render blank, not f
    One exception (fork): an offload original may then be deleted from the Trash, only through
    `OffloadEngine.deleteTrashedOriginals` (recorded item only, copy confirmed, content re-checked against the manifest).
 5. No `sudo`, ever. Admin-only fixes are `RuleAction(runnable: false)` — shown for the user to run.
-6. Don't rewrite `~/Library/Application Support/MajorTom/*` by hand; your own copy of the app may be running from
-   `build/MajorTom.app` or `/Applications` — only quit instances you launched (use `OUT_DIR` to build elsewhere).
+6. Don't rewrite `~/Library/Application Support/CloudSpace/*` by hand; your own copy of the app may be running from
+   `build/CloudSpace.app` or `/Applications` — only quit instances you launched (use `OUT_DIR` to build elsewhere).
+   At start-up the app (`AppEnvironment.live`) and the CLI rename a pre-rename `…/MajorTom` folder to
+   `…/CloudSpace` (`AppSupport.moveLegacyDirectory`): running either on the real machine is a write while that
+   folder exists, even `cloudspace --version`. Check built binaries in a fixture or ask first.
 
 ## Commands
 
 ```sh
 swift build && swift test                       # 0 warnings expected; ~30 s of tests
-scripts/bundle.sh                               # universal release -> build/MajorTom.app (ad-hoc signed)
+scripts/bundle.sh                               # universal release -> build/CloudSpace.app (ad-hoc signed)
 OUT_DIR=/tmp/mt scripts/bundle.sh               # same, elsewhere (don't replace a running build/ copy)
 ARCHS=arm64 scripts/bundle.sh                   # one architecture only (faster)
 scripts/install-from-source.sh [--dry-run] [--no-build] [--dest DIR]   # copy your build to /Applications
 scripts/release.sh                              # release artefacts (see Releasing); never publishes
-swift run majortom scan|projects|offload [--json]           # real machine, read-only
-build/MajorTom.app/Contents/MacOS/MajorTom --fixture [--fixture-empty] [--demo clean|hibernate|offload|history|…]
+swift run cloudspace scan|projects|offload [--json]           # real machine, read-only
+build/CloudSpace.app/Contents/MacOS/MajorTom --fixture [--fixture-empty] [--demo clean|hibernate|offload|history|…]
   --sidebar <space|clean|projects|files|offload|offloaded|history> --snapshot DIR --snapshot-label X
   --snapshot-delay S --quit-after-snapshot [--appearance dark] [--open-settings --settings-tab nas]
   [--fixture-icloud | --fixture-icloud-uploaded]   # fixture destination reported as iCloud Drive
@@ -67,14 +70,14 @@ MAJORTOM_NAS_E2E=/Volumes/<share>/_devtest swift test --filter NASEndToEnd   # o
 
 Releases are deliberately ad-hoc signed and not notarised (no Developer ID identity, no notarytool).
 1. Bump `VERSION` (plain `MAJOR.MINOR.PATCH`; it's the only place the version lives: `bundle.sh` writes it into
-   Info.plist, the app's Settings → About and `majortom --version` read it back from the bundle; `swift run` says
+   Info.plist, the app's Settings → About and `cloudspace --version` read it back from the bundle; `swift run` says
    `dev`). Commit and push to main.
-2. `scripts/release.sh` (or `OUT_DIR=/tmp/mt scripts/release.sh` if `build/MajorTom.app` is running): runs the tests,
+2. `scripts/release.sh` (or `OUT_DIR=/tmp/mt scripts/release.sh` if `build/CloudSpace.app` is running): runs the tests,
    cleans, builds universal (arm64 + x86_64), checks Info.plist / `--version` / `lipo` / `vtool` minos against
    `VERSION` and the `MIN_MACOS` / `SUPPORTED_ARCHS` constants in `install.sh`, then writes
-   `build/MajorTom-<version>.zip` (`ditto -c -k --keepParent`, no xattrs) and `build/MajorTom-<version>.zip.sha256`.
+   `build/CloudSpace-<version>.zip` (`ditto -c -k --keepParent`, no xattrs) and `build/CloudSpace-<version>.zip.sha256`.
 3. Run the `gh release create v<version> …` command it prints (the owner does this, not agents). Asset names must
-   stay `MajorTom-<version>.zip[.sha256]` and tags `v<version>`: `install.sh` relies on them and resolves "latest"
+   stay `CloudSpace-<version>.zip[.sha256]` and tags `v<version>`: `install.sh` relies on them and resolves "latest"
    via the `releases/latest` redirect.
 4. Raising the minimum macOS or changing architectures: update `Package.swift`, `MIN_MACOS` / `SUPPORTED_ARCHS` in
    `install.sh` and the README requirements; `release.sh` fails if they disagree.
@@ -138,8 +141,8 @@ default), mutate via `GroundControlModel.updateSettings`; add to `fileRulesDiffe
 - Without Full Disk Access the Trash rule errors and `~/Library/Containers` is skipped by the orphan rule.
 - Ad-hoc signing changes per build: privacy prompts (Documents/Desktop/Downloads) and Full Disk Access may reappear
   after `bundle.sh` or a release update.
-- The CLI lives at `Contents/Helpers/majortom`, not `Contents/MacOS`: `MajorTom` and `majortom` collide on a
-  case-insensitive volume. Sign it before the bundle (`bundle.sh` does).
+- The CLI lives at `Contents/Helpers/cloudspace`, not `Contents/MacOS` (it used to be `majortom`, which collides
+  with `MajorTom` on a case-insensitive volume). Sign it before the bundle (`bundle.sh` does).
 - SwiftUI: vertically `fixedSize` text above a `List` draws the window blank; mutating the model inside a sidebar
   selection change trips NSTableView reentrancy — `await Task.yield()` first; rebuild tables via `.id(...)` rather
   than animating rows while sizes stream in. A remembered frame on a sleeping display stops rendering.
@@ -147,4 +150,4 @@ default), mutate via `GroundControlModel.updateSettings`; add to `fileRulesDiffe
   removeItem stops at the first failure and reports a folder refilled mid-delete (ENOTEMPTY, e.g. a booted
   simulator's `~/Library/Logs/CoreSimulator/<UDID>`) as "you don't have permission". What can't be removed comes back
   as `.partial`/`.failed` with `LeftBehind` entries whose advice (`RemovalAdvice`) says what to do.
-- Synology recycle bin: deletions on the share land in `#recycle`; Major Tom never touches it.
+- Synology recycle bin: deletions on the share land in `#recycle`; CloudSpace never touches it.

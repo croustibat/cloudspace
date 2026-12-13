@@ -1,10 +1,10 @@
 #!/bin/zsh
-# For developers: builds Major Tom from this checkout (scripts/bundle.sh) and copies MajorTom.app to
+# For developers: builds CloudSpace from this checkout (scripts/bundle.sh) and copies CloudSpace.app to
 # /Applications, or to ~/Applications when /Applications isn't writable. Never uses sudo.
 # (Users without Xcode: use the prebuilt release installer, ./install.sh at the repo root, instead.)
 #
 #   scripts/install-from-source.sh               build, then install
-#   scripts/install-from-source.sh --no-build    install the existing build/MajorTom.app
+#   scripts/install-from-source.sh --no-build    install the existing build/CloudSpace.app
 #   scripts/install-from-source.sh --dry-run     print what would happen, change nothing
 #   scripts/install-from-source.sh --dest DIR    install into DIR instead (e.g. a temp folder to try it out)
 set -euo pipefail
@@ -56,7 +56,7 @@ if [[ ! -d "$DEST" ]]; then
   run mkdir -p "$DEST"
 fi
 if [[ -e "$TARGET" ]]; then
-  # Only ever replace an existing Major Tom bundle, nothing else that happens to have the name.
+  # Only ever replace an existing CloudSpace bundle, nothing else that happens to have the name.
   existing_exec="$(/usr/libexec/PlistBuddy -c 'Print :CFBundleExecutable' "$TARGET/Contents/Info.plist" 2>/dev/null || true)"
   if [[ "$existing_exec" != "MajorTom" ]]; then
     echo "$TARGET exists but isn't a CloudSpace build; not touching it." >&2
@@ -70,6 +70,6 @@ run xattr -dr com.apple.quarantine "$TARGET" 2>/dev/null || true
 
 if (( DRY_RUN )); then print "Dry run: nothing was changed. Would install $TARGET"; exit 0; fi
 print "Installed $TARGET"
-print "Command line tool: $TARGET/Contents/Helpers/majortom (symlink it onto your PATH if you want it, e.g. ~/.local/bin)."
+print "Command line tool: $TARGET/Contents/Helpers/cloudspace (symlink it onto your PATH if you want it, e.g. ~/.local/bin)."
 print "First run: open it, grant Full Disk Access in System Settings → Privacy & Security if you want the Trash and"
 print "app Containers measured, and check Settings → Projects / NAS."

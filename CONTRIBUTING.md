@@ -1,12 +1,12 @@
 # Contributing
 
-Thanks for looking. Major Tom deletes files, so a few rules are not up for debate.
+Thanks for looking. CloudSpace deletes files, so a few rules are not up for debate.
 
 ## Safety rules (non-negotiable)
 
 1. **Never run a real clean while developing.** No real clean, Trash, hibernate or offload on your own Mac while
-   working on the code. Real-machine checks are scan / list / dry run only: `swift run majortom scan`,
-   `majortom projects`, `majortom offload`, `majortom clean` *without* `--execute`, or the app without confirming
+   working on the code. Real-machine checks are scan / list / dry run only: `swift run cloudspace scan`,
+   `cloudspace projects`, `cloudspace offload`, `cloudspace clean` *without* `--execute`, or the app without confirming
    anything.
 2. **Exercise flows in fixture mode or tests.** `MajorTom --fixture` (or `MAJORTOM_FIXTURE=1`) runs the app against a
    throwaway fake home in the temp folder with simulated commands, a fixture Trash folder and a fake NAS share.

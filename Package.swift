@@ -1,5 +1,5 @@
 // swift-tools-version: 6.2
-// Major Tom: a disk cleaner for developer Macs. MIT licensed, see LICENSE.
+// CloudSpace (a fork of Major Tom): a disk cleaner for developer Macs. MIT licensed, see LICENSE.
 import PackageDescription
 
 let package = Package(
@@ -7,7 +7,7 @@ let package = Package(
     platforms: [.macOS(.v15)],
     products: [
         .library(name: "MajorTomCore", targets: ["MajorTomCore"]),
-        .executable(name: "majortom", targets: ["majortom"]),
+        .executable(name: "cloudspace", targets: ["majortom"]),
         .executable(name: "MajorTomApp", targets: ["MajorTomApp"]),
     ],
     targets: [

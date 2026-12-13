@@ -147,7 +147,17 @@ func expandTilde(_ path: String, home: URL) -> URL {
 
 public enum AppSupport {
     public static func directory(home: URL = FileManager.default.homeDirectoryForCurrentUser) -> URL {
-        home.appending(path: "Library/Application Support/MajorTom", directoryHint: .isDirectory)
+        home.appending(path: "Library/Application Support/CloudSpace", directoryHint: .isDirectory)
+    }
+
+    /// Before the rename, settings, history and offload records lived in `…/MajorTom`. Renames that folder to
+    /// `CloudSpace` once, unless `CloudSpace` already exists. Called at start-up by the app and the CLI only.
+    @discardableResult
+    public static func moveLegacyDirectory(home: URL = FileManager.default.homeDirectoryForCurrentUser) -> Bool {
+        let legacy = home.appending(path: "Library/Application Support/MajorTom", directoryHint: .isDirectory)
+        let fm = FileManager.default
+        guard fm.fileExists(atPath: legacy.path), !fm.fileExists(atPath: directory(home: home).path) else { return false }
+        return (try? fm.moveItem(at: legacy, to: directory(home: home))) != nil
     }
 }
 

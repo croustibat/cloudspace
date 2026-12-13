@@ -12,7 +12,7 @@ public enum CleanSelection {
     ///   items, each of which must be cleanable (and flagged, with `--flagged`).
     public static func select(from items: [Item], ruleID: String, itemFilters: [String],
                               flaggedOnly: Bool) throws(CLIError) -> [Item] {
-        let hint = "(use `majortom scan --rule \(ruleID) --json` for ids)"
+        let hint = "(use `cloudspace scan --rule \(ruleID) --json` for ids)"
         guard !itemFilters.isEmpty else {
             let cleanable = items.filter(\.isCleanable)
             guard flaggedOnly else { return cleanable }
